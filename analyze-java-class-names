@@ -1,0 +1,30 @@
+function skipDuplicates() {
+    #perl -pe 's/.*\/(classes|test-classes)\///' | sort -u
+    fgrep -v '/WEB-INF/'
+}
+function stripLeadingDir() {
+    perl -pe 's/.*\/(classes|test-classes)\///'
+}
+function getFileNames() {
+    xargs basename
+}
+function stripClassPrefixSuffix() {
+    perl -pe 's|\.class||; s|.*\$||;'
+}
+function massageClassName() {
+    perl -pe 's|\.class||; s|\$|.|g;'
+}
+function skipNumbers() {
+    egrep -v '^[0-9]*$'
+}
+function grouping() {
+    groupby -having '> 1'
+}
+
+if [[ $1 == --package || $1 == -package ]]; then
+    skipDuplicates | stripLeadingDir | massageClassName | sort
+else
+    skipDuplicates | getFileNames | stripClassPrefixSuffix | skipNumbers | grouping
+fi
+
+

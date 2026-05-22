@@ -6,6 +6,7 @@ import groovy.json.JsonSlurper
 public class MommyJson {
 
     static int squashLimit=3
+    static boolean asAssign = false;
 
     public static void main(String[] args) {
         def json=null
@@ -30,6 +31,10 @@ public class MommyJson {
                 println helpBlob
                 return
             }
+            else
+            if (args[i].startsWith("-a") || args[i].startsWith("--a")) {
+                asAssign = true;
+            }
             else {
                 println("Unrecognized parameter: "+args[i])
                 System.exit(1)
@@ -37,13 +42,13 @@ public class MommyJson {
 
         if (json==null)
             json=new JsonSlurper().parse(System.in)
-        crawl(json, "")
+        crawl(json, asAssign ?"j" :"")
     }
 
     /** Does the main crawl & print. */
     private static void crawl(Object json, String mommies) {
         if (json instanceof java.util.Map) {
-            if (getSize(json) <= squashLimit) {
+            if (getSize(json) <= squashLimit && !asAssign) {
                 print(mommies)
                 miniPrint(json)
                 println()
@@ -63,29 +68,57 @@ public class MommyJson {
                         e1.key.compareTo(e2.key)
                 }] as Comparator
             )
-            print(mommies)
-            println("{")
-            json.each{key, value-> crawl(value, mommies +"  "+key +": ")}
-            print(mommies)
-            println("}")
+            if (asAssign) {
+                json.each{key, value->
+                    crawl(value, mommies +"."+key);
+                }
+            } else {
+                print(mommies)
+                println("{");
+                json.each{key, value->
+                    crawl(value, mommies +"  "+key + " :");
+                }
+                print(mommies)
+                println("}");
+            }
         } else if (json instanceof java.util.List) {
-            if (getSize(json) <= squashLimit) {
+            if (getSize(json) <= squashLimit && !asAssign) {
                 print(mommies)
                 miniPrint(json)
                 println()
                 return
             }
-            print(mommies)
-            println("[")
-            final int sz=json.size()
-            json.indexed().each{index, value->
-                crawl(value, mommies+"  ["+index+"] ")
+            if (asAssign) {
+                json.indexed().each{index, value->
+                    //print("LIST");
+                    crawl(value, mommies+"["+index+"]")
+                }
+            } else {
+                print(mommies)
+                println("[")
+                final int sz=json.size()
+                json.indexed().each{index, value->
+                    crawl(value, mommies+"  ["+index+"] ")
+                }
+                print(mommies)
+                println("]")
             }
-            print(mommies)
-            println("]")
         } else  {
             print(mommies)
-            println(json)
+            //print("VALUE");
+            if (asAssign)
+                print(" = ");
+            if (asAssign && (json instanceof String)) {
+                print("\"");
+                print(json);
+                print("\"");
+            } else {
+                print(json)
+            }
+            if (asAssign)
+                println(";");
+            else
+                println();
         }
     }
 

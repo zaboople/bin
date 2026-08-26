@@ -1,20 +1,34 @@
+function help() {
+    echo "
+        Usage: before [-include] <regex>
+        To avoid characters being interpreted as regex, use two backslashes instead of one
+            Example: before \\\\[info\\\\]
+    "
+    exit 0
+}
+
 find=""
 include=0
 while [[ $1 != "" ]]; do
   if [[ $1 == -h* ]]; then
-    echo "Usage: before [-include] <regex> "
+    help
     exit 0
   elif [[ $1 == -i* ]]; then
     include=1
     shift
   elif [[ $find == "" ]]; then
-    find=$1
+    find="$1"
     shift
   else
     echo "Unexpected: "$1
     exit 1
   fi
 done
+
+if [[ ! $find ]]; then
+    help
+    exit 1
+fi
 
 gawk '
   BEGIN {

@@ -1,0 +1,13 @@
+function doConvert() {
+    echo "$1" | perl -pe 's|.*/src/main/java/(.*)|import $1\;|; s|\.java||; s|/|.|g;'
+}
+while [[ $1 ]]; do
+    doConvert "$1"
+    shift
+done
+
+if [[ ! -t 0 ]]; then
+    while IFS= read -r line; do
+        doConvert "$line";
+    done
+fi

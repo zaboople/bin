@@ -10,8 +10,10 @@ public class AnalyzeJavaImports {
         if (files.isEmpty())
             analyze(System.in);
         else
-            for (file in files)
+            for (file in files) {
+                println(file);
                 analyze(new FileInputStream(new File(file)));
+            }
     }
     private static void analyze(InputStream is) {
         String text = is.getText();

@@ -1,0 +1,6 @@
+# Avoids image files, pdfs, minified css/js and incredibly long lines that are probably minified trash
+# or similar.
+findsourcefiles | \
+    egrep -v '\.(jpg|gif|png|pdf|min\.js|min\.css)$' | \
+    xargs egrep "$@" |\
+    gawk 'length($0) <= 1000'

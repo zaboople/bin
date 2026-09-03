@@ -10,28 +10,34 @@ public class MommyYaml {
     static final YamlSlurper yamlParser = new YamlSlurper();
 
     public static void main(String[] args) {
-        String datafile=null;
+        List datafiles=[];
         for (int i=0; i<args.length; i++)
             if (args[i].startsWith("-f") || args[i].startsWith("--f"))
-                datafile = args[++i];
+                datafiles.add(args[++i]);
             else
             if (args[i].startsWith("-h") || args[i].startsWith("--h")) {
                 println helpBlob;
                 return;
             }
             else
-            if (datafile == null) {
-                datafile = args[i];
+            if (!args[i].startsWith("--")) {
+                datafiles.add(args[i]);
             }
             else {
                 println("ERROR: Unrecognized parameter: "+args[i]);
                 println helpBlob;
                 System.exit(1);
             }
-
-        Object datablob = datafile != null ?parseYamlFile(datafile) :parseYaml(System.in);
-        crawl2(datablob, "");
+        if (datafiles.isEmpty())
+            crawl(parseYaml(System.in), "");
+        else
+            for (String datafile: datafiles) {
+                String name = datafiles.size() == 1 ?"" :"FILE[${datafile}]";
+                crawl(parseYamlFile(datafile), name);
+            }
     }
+
+
 
     private static Object parseYamlFile(String filename) {
         InputStream istr;
@@ -54,15 +60,15 @@ public class MommyYaml {
     }
 
     /** Does the main crawl & print. */
-    private static void crawl2(Object json, String mommies) {
+    private static void crawl(Object json, String mommies) {
         if (json instanceof java.util.Map) {
             // Sorting is 1. simple values before maps/lists 2. alphabetic by key
-            json.each{key, value-> crawl2(value, mommies +"."+key)};
+            json.each{key, value-> crawl(value, mommies +"."+key)};
         } else if (json instanceof java.util.List) {
             if (mommies.equals(""))
                 mommies="<root>";
             json.indexed().each{index, value->
-                crawl2(value, mommies+"["+index+"]")
+                crawl(value, mommies+"["+index+"]")
             };
         } else  {
             println(mommies + "=" + json);

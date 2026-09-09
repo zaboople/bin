@@ -1,1 +1,9 @@
-find . -type f | egrep -v '(/node_modules/|/target/|/.git/)'
+function doGrep() {
+    if [[ $@ ]]; then
+        egrep "$@"
+    else
+        cat
+    fi
+}
+
+find . -type f | egrep -v '(/node_modules/|/target/|/.git/)' | doGrep "$@"

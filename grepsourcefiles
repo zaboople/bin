@@ -2,5 +2,5 @@
 # or similar.
 findsourcefiles | \
     egrep -v '\.(jpg|gif|png|pdf|min\.js|min\.css)$' | \
-    xargs egrep "$@" |\
+    null-xargs egrep "$@" |\
     gawk 'length($0) <= 1000'

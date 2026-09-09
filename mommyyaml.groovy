@@ -29,10 +29,10 @@ public class MommyYaml {
                 System.exit(1);
             }
         if (datafiles.isEmpty())
-            crawl(parseYaml(System.in), "");
+            crawl(parseYaml(System.in), null);
         else
             for (String datafile: datafiles) {
-                String name = datafiles.size() == 1 ?"" :"FILE[${datafile}]";
+                String name = datafiles.size() == 1 ?null :"FILE[${datafile}]";
                 crawl(parseYamlFile(datafile), name);
             }
     }
@@ -63,9 +63,10 @@ public class MommyYaml {
     private static void crawl(Object json, String mommies) {
         if (json instanceof java.util.Map) {
             // Sorting is 1. simple values before maps/lists 2. alphabetic by key
-            json.each{key, value-> crawl(value, mommies +"."+key)};
+            String prefix = mommies == null ?"" :mommies +"."
+            json.each{key, value-> crawl(value, prefix+key)};
         } else if (json instanceof java.util.List) {
-            if (mommies.equals(""))
+            if (mommies==null)
                 mommies="<root>";
             json.indexed().each{index, value->
                 crawl(value, mommies+"["+index+"]")

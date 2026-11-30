@@ -1,0 +1,32 @@
+if [[ $1 == -h* || $1 == --h* ]]; then
+    echo "
+    Reverses most recent commit without throwing changes away, so that you
+    go back to state where changes were uncommitted. You will be given
+    instructions on how to follow through (it's not hard).
+
+    This is a simpler way of dealing with bad commits where you need to
+    make the commit dissapear from history, redo it, rewrite the commit
+    message, etc... and you really don't want to deal with 'git rebase'.
+
+    If you just want to back out a bad change without losing history,
+    'git revert <sha>' is usually the better option, since it just creates
+    a new commit reversing whatever commit you want to back out from.
+    You can even revert a revert (wacky, huh) if you change your mind.
+    "
+    exit 0
+fi
+echo '
+    git reset HEAD~1
+'
+git reset 'HEAD~1'
+
+echo "
+    NOTE: You will need to do a 'git merge' IF you already pushed commit, so:
+    1. Add & commit your revised changes as needed
+    2. Do a plain vanilla 'git merge' if you already pushed the bad commit -
+        if you can't figure out whether you pushed already, just go ahead and
+        do the merge; it will be harmless and give you an 'Already up to date'
+        message if you never pushed.
+    3. *Now* push your changes
+    4. Back to business as usual
+"
